@@ -1,0 +1,13 @@
+streamlit
+plotly
+pydantic
+nltk
+psycopg2-binary
+sqlalchemy
+redis
+python-dotenv
+pandas
+watchdog
+torch
+transformers
+wordcloud

@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # The Data Pipeline Service
+  pipeline:
+    build: .
+    command: python -m src.main
+    volumes:
+      - ./src:/app/src
+      - ./logs:/app/logs
+      - sentiment_data:/app/data  # Persist SQLite DB
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+  # The Dashboard Service
+  dashboard:
+    build: .
+    command: streamlit run src/dashboard/app.py
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./src:/app/src
+      - sentiment_data:/app/data # Share DB with pipeline
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - pipeline
+    restart: unless-stopped
+
+volumes:
+  sentiment_data:
