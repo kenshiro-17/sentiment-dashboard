@@ -1,67 +1,136 @@
 # Sentiment Analysis Dashboard
 
-Real-time social media sentiment analysis with an interactive Streamlit dashboard.
+Real-time sentiment analysis pipeline with a Streamlit dashboard, SQLite persistence, and a hybrid model strategy that uses DistilBERT first and falls back to VADER when needed.
 
-## What it does
+This project is useful as a compact end-to-end NLP demo: ingestion, model inference, storage, dashboarding, and tests all live in one repo.
 
-- Ingests social media posts (mock data generator, extensible to Twitter/Reddit)
-- Analyzes sentiment using DistilBERT + VADER fallback
-- Stores results in SQLite
-- Live dashboard with trends, word clouds, and sentiment shift alerts
+## Core Features
 
-## Setup
+- Mock social-post ingestion pipeline
+- DistilBERT-based sentiment classification
+- VADER fallback for lower-confidence or failed transformer runs
+- SQLite storage for historical sentiment results
+- Streamlit dashboard for trends and live inspection
+- Docker support for running the pipeline and dashboard together
 
-### Requirements
+## Tech Stack
+
 - Python 3.9+
+- Streamlit
+- Hugging Face Transformers
+- NLTK VADER
+- SQLite
+- Docker Compose
 
-### Install
+## Repository Layout
+
+```text
+src/
+  ingestion/       # Mock producers and input models
+  processing/      # Transformer + VADER sentiment logic
+  storage/         # SQLite persistence
+  dashboard/       # Streamlit UI
+  main.py          # Pipeline entrypoint
+tests/             # Processing tests
+Dockerfile
+docker-compose.yml
+```
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/kenshiro-17/sentiment-dashboard.git
+cd sentiment-dashboard
+```
+
+### 2. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### Run
+### 3. Run the pipeline
 
-You need two terminals:
+In one terminal:
 
-**Terminal 1 - Data pipeline:**
 ```bash
 python -m src.main
 ```
-First run downloads the model (~260MB).
 
-**Terminal 2 - Dashboard:**
+This starts the mock ingestion and sentiment-processing loop.
+
+### 4. Run the dashboard
+
+In another terminal:
+
 ```bash
 streamlit run src/dashboard/app.py
 ```
 
-Open http://localhost:8501
+Open:
 
-### Docker
+- `http://localhost:8501`
 
-Or just use Docker:
+## How It Works
+
+1. Mock posts are generated asynchronously
+2. Text is sent to the transformer classifier
+3. If the transformer is unavailable or confidence is too low, the code falls back to VADER
+4. Results are stored in SQLite with timestamps
+5. Streamlit visualizes the stored results
+
+## Docker
+
+If you want the pipeline and dashboard together:
+
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-## Project Structure
+The compose file starts:
 
-```
-src/
-  ingestion/     # Data generation
-  processing/    # Sentiment analysis (DistilBERT + VADER)
-  storage/       # SQLite database
-  dashboard/     # Streamlit UI
-```
+- the processing service
+- the Streamlit dashboard service
 
-## How it works
+## Verification
 
-1. Mock posts are generated async (or fetched from APIs)
-2. Text is cleaned and fed to DistilBERT for classification
-3. Low-confidence results fall back to VADER
-4. Results stored with timestamp, displayed on dashboard
-
-## Tests
+Run the tests:
 
 ```bash
 python -m unittest tests/test_processing.py
 ```
+
+Manual checks:
+
+- confirm new rows appear in the database over time
+- verify the dashboard updates when the pipeline runs
+- confirm the dashboard loads without model-startup crashes
+
+## Why This Repo Is Useful
+
+This is a good compact reference for:
+
+- transformer-plus-fallback design
+- lightweight persistence
+- dashboard-backed ML demos
+- containerizing a small analytics pipeline
+
+## Troubleshooting
+
+### Model download is slow on first run
+
+That is expected. The transformer model is downloaded the first time the pipeline starts.
+
+### Dashboard opens but no data appears
+
+Make sure `python -m src.main` is still running and writing records into the SQLite database.
+
+### Transformer load fails
+
+The repo already falls back to VADER, so the app should still keep working, though with simpler sentiment behavior.
+
+## License
+
+Add the project license here if you want downstream reuse terms to be explicit.
